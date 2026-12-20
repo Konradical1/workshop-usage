@@ -10,3 +10,7 @@ network/
 .env*
 *.log
 *.pem
+controller.json
+data/
+cloudflare-tunnel.json
+tunnel.yml

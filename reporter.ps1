@@ -18,5 +18,5 @@ New-Item -ItemType Directory -Force -Path $root | Out-Null
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'workshop.cjs') -Destination $bundle -Force
 Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Force | Out-Null
 Start-ScheduledTask -TaskName $taskName
-Write-Host 'Reporting enabled. Keep local T3 and Tailscale running. Reports and limit changes sync every five minutes.'
+Write-Host 'Reporting enabled. Keep local T3 running with internet access. Reports and limit changes sync every five minutes.'
 Write-Host 'If you add limits, review /hooks in Codex and accept Claude hooks if prompted. Start new sessions.'

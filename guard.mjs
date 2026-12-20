@@ -306,9 +306,9 @@ export function installPolicy(out, p) {
   if (p) write(policy, p);
 }
 export async function configure(out, remote = null) {
-  const apply = (p) => {
+  const apply = async (p) => {
     if (!remote) return installPolicy(out, p);
-    remote.apply(p);
+    await remote.apply(p);
     console.log(
       "Queued for the next network refresh. Check the dashboard for confirmation.",
     );
@@ -336,7 +336,7 @@ export async function configure(out, remote = null) {
     );
     if (!mode) return;
     if (mode === "off") {
-      apply(null);
+      await apply(null);
       if (remote) return;
       console.log("Removed Workshop limits. Start fresh sessions.");
       return;
@@ -381,7 +381,7 @@ export async function configure(out, remote = null) {
     );
     if ((await ask("Type apply to save, or Enter to cancel: ")) !== "apply")
       return;
-    apply(p);
+    await apply(p);
     if (remote) return;
     console.log(
       "Start fresh sessions. In Codex, review and trust the Workshop hook in /hooks before relying on it. Approve Claude hooks if prompted.",

@@ -1,29 +1,25 @@
-WORKSHOP  /  Separate chats, one usage dashboard
+WORKSHOP  /  Pair another Windows computer
 
-First time on the Mac? Install T3 Code and its t3 command, Node.js 22+,
-Python 3 and the Tailscale CLI. Start T3, then run Install Mac dashboard.command.
-This enables a receiver only on your private tailnet and creates desktop shortcuts.
-Already using T3 Code on Windows? Skip provider setup. Keep using your local
-T3 environment with your own ChatGPT and Claude accounts. Fable uses Claude.
+Already have a Workshop Mac dashboard? No VPN, shared folder or T3 Connect
+sign-in is needed for an internet hub. Keep using your local T3 Code app.
 
-1. Get Node.js 22+ from https://nodejs.org/ and Tailscale from
-   https://tailscale.com/download/windows if needed. Sign into the same
-   private Tailscale network as the Mac. Keep both computers online.
-2. On Windows, open local T3 Code. Enable usage for both providers if asked.
-   Under Settings > Environments, switch off the Mac here if its chats appear.
-   Do not disable the local environment. No T3 Connect sign-in is required.
-3. Open Workshop Pair on the Mac desktop. Run Join Workshop.cmd on Windows
-   and enter the receiver address if requested, then the one-time code. Use only on your own computers.
-4. Open Workshop Usage on the Mac desktop. Open Workshop Limits and select
-   3 to set weekly token or percentage caps, providers and models.
-   Changes arrive on the next successful five-minute refresh. After adding
+1. Install Node.js 22+ from https://nodejs.org/ if it is missing.
+   Open T3 Code. Make sure the t3 command is installed and both providers
+   have usage access. Sign in locally to your own ChatGPT and Claude accounts.
+2. Open Workshop Pair on the Mac desktop to get a code. It lasts 15 minutes.
+3. Extract the full ZIP on Windows, then run Join Workshop.cmd.
+   Enter the short code for your personal ZIP. If you downloaded the public
+   GitHub ZIP, paste the full code including @hostname in the same field.
+4. Reopen Workshop Usage on the Mac to see the computer's first report.
+   Open Workshop Limits and select 3 to change weekly caps, providers or models.
+   Changes apply at the next successful five-minute refresh. After adding
    rules, trust Workshop in Codex /hooks and approve Claude hooks if prompted.
    Start fresh sessions. Only clients honoring these hooks can block new turns.
 
-No shared drive is needed. Nothing is uploaded to a public dashboard.
-Your Windows computer sends aggregated usage and local limit settings only.
-See README.md for the exact fields, limitations, repair and removal.
+The always-on hub stores usage summaries and rules while your Mac is asleep.
+Keep T3 running on computers that report usage. Turn off remote computers
+under T3 Settings > Environments on each device to keep chat lists separate.
 
-For a new installation, install T3 Code desktop from https://t3.codes/download
-and sign in to the providers locally. The Set up scripts are optional CLI
-helpers. Windows users should install Git for Windows first.
+If this is your first installation anywhere, see README.md to set up your own
+hub and controller. The public ZIP has no built-in service or credentials.
+The Set up scripts are optional helpers for installing local provider tools.

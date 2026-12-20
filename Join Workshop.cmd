@@ -7,7 +7,7 @@ if errorlevel 1 (
  pause
  exit /b 1
 )
-echo Use the same private Tailscale network as your Mac. Open local T3 Code first.
+echo Open T3 Code locally and keep it running. Have your one-time pairing code ready.
 echo This adds a Windows task to report usage every five minutes while signed in.
 echo You can stop it with Disconnect Workshop.cmd. Your T3 sign-in stays unchanged.
 node "./workshop.cjs" --join --no-open

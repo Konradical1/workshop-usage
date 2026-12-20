@@ -15,6 +15,7 @@ cp 'Set up Windows.cmd' 'Set up Mac or Linux.command' 'Machine usage.cmd' 'Machi
 if [ "${1:-}" = "--personal" ]; then
   cp "$HOME/Library/Application Support/Workshop/receiver.txt" "$stage/Workshop/receiver.txt"
 fi
+cp node_modules/jose/LICENSE.md "$stage/Workshop/jose-LICENSE.md"
 cp node_modules/ws/LICENSE "$stage/Workshop/ws-LICENSE.txt"
 (cd "$stage" && COPYFILE_DISABLE=1 zip -X -q -r Workshop.zip Workshop)
 if [ "${1:-}" != "--personal" ]; then

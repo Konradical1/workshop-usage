@@ -4,24 +4,51 @@ A private, self-hosted usage dashboard for your own [T3 Code](https://github.com
 
 [Download the latest ZIP](https://github.com/Konradical1/workshop-usage/releases/latest/download/Workshop.zip) · [Setup instructions](START%20HERE.txt)
 
-## Connect a Mac and a Windows computer
+## Join with one code
 
-Install T3 Code and its `t3` command on both computers. Start T3, sign in to your own providers locally, and allow Claude and Codex usage access. Install [Node.js 22+](https://nodejs.org/) and connect both devices to the same private [Tailscale network](https://tailscale.com/download). The Mac also needs Python 3 and the Tailscale CLI.
+If you already have a Workshop internet hub, you need [Node.js 22+](https://nodejs.org/), local T3 Code and its `t3` command. Start T3, sign in to your own providers locally and allow usage access. There is no VPN or shared folder requirement.
 
-1. Extract the ZIP on both computers. On the Mac, run **Install Mac dashboard.command**. It installs two per-user launch agents and Desktop shortcuts. Tailscale Serve must be available on HTTPS port 10000. Leave the Mac awake for updates.
-2. Open **Workshop Pair** on your Mac desktop. Run **Join Workshop.cmd** on Windows. Enter the HTTPS address and one-time code shown on the Mac. Codes expire after 15 minutes. A new code invalidates the previous one.
-3. Open **Workshop Usage** on the Mac. Reload the page for a fresh snapshot. Reports update every five minutes when T3 is running. Use **Workshop Limits → 3** to manage paired computers.
-4. In T3 **Settings → Environments**, turn off any remote computer whose chats you don't want in this device's sidebar. This is a display and connection preference on that device. For separate workspaces, use local T3 environments and leave T3 Connect disabled. Workshop does not require a T3 Connect login or a shared folder.
+1. On your Mac, open **Workshop Pair**. Keep the one-time code private. A new code replaces the previous one and expires after 15 minutes.
+2. Extract the ZIP on Windows. Run **Join Workshop.cmd**. Enter the short code for a preconfigured ZIP or paste the full code with the `@hostname` suffix for the public ZIP. Both use a single field. Enter a code only from a trusted dashboard you control. Pairing allows that controller to update local Workshop limits.
+3. Open **Workshop Usage** on the Mac to refresh the dashboard. Use **Workshop Limits → 3** to manage paired computers. The Windows task sends an initial report and updates every five minutes while signed in with local T3 running. If task registration fails, leave the foreground reporter open. **Repair reporting.cmd** reinstalls the background task.
+4. Under T3 **Settings → Environments**, turn off any remote computer whose chats you don't want in this device's sidebar. This is a device preference. For separate workspaces, use local T3 environments. Workshop does not require T3 Connect.
 
-Windows needs permission to register a current-user scheduled task. If that fails, leave the foreground reporter running. **Repair reporting.cmd** reinstalls the task. If downloaded scripts are blocked by system policy, use a trusted local build or the foreground command below.
+## Host your own dashboard
 
-## What travels over the network
+The public ZIP contains no login, hub address or pairing credential. Each owner runs their own hub. A single computer can use **Machine usage** without any hub.
 
-The Mac receiver listens on loopback and uses Tailscale Serve for private HTTPS. Never expose it with Funnel or a public reverse proxy. Every paired device gets its own revocable credential. The public ZIP has no configured receiver, login or pairing code.
+### Internet mode
 
-The reporter submits the computer name, pseudonymous device and account identifiers, scan status, timestamps, daily model token totals, weekly meter data, estimated usage and applied limits. It sends no prompts, replies, thread titles, project names, file contents or provider credentials. The reply contains only the paired computer's rules and usage estimates. Local collection uses short-lived T3 sessions to read provider configuration and usage summaries. Store the local **Workshop Usage** directory privately. It contains local credentials and device history.
+Use an always-on computer with Node.js 22+ and a dedicated HTTPS hostname. The hub collects usage even when the Mac is asleep. Subscription calibration across computers resumes when the Mac refreshes.
 
-Pair only computers you control. A paired computer can supply inaccurate totals. The Mac can change local prompt limits on paired computers. The network protocol has no endpoint for reading chats, listing other computers or running terminal commands. Sharing the code does not share your account or grant access to your dashboard.
+1. Extract the ZIP on the hub in a private directory. Generate a **private** `controller.json` beside `workshop.cjs` with the command below. Replace the example hostname with your own. Transfer the file securely to `~/Library/Application Support/Workshop/controller.json` on the Mac, creating that directory if necessary. Restrict both copies to the owner and the hub service. Never include this file in a release or send it to a reporter.
+
+   ```sh
+   node -e "const fs=require('node:fs'),crypto=require('node:crypto');fs.writeFileSync('controller.json',JSON.stringify({id:'controller',url:'https://sync.example.org',token:crypto.randomBytes(32).toString('hex')}),{flag:'wx',mode:384})"
+   ```
+
+2. On the hub, run `node workshop.cjs --sync-hub` as an unprivileged service at startup. It listens on `127.0.0.1:41784` and needs write access to the adjacent `data` folder. Keep this folder private. Set the service to restart on failure.
+3. Configure a [dedicated Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/) or HTTPS reverse proxy for **only** `POST /v2/sync` on that hostname. Forward the request body and headers to the loopback listener. A Cloudflare ingress example follows. Use a separate configuration and tunnel-specific credentials. Keep the tunnel running at startup.
+
+   ```yaml
+   ingress:
+     - hostname: sync.example.org
+       path: ^/v2/sync$
+       service: http://127.0.0.1:41784
+     - service: http_status:404
+   ```
+
+4. With the controller file in place, run **Install Mac dashboard.command** on the Mac. This requires Python 3, Node.js and T3. It creates a five-minute refresh job and desktop shortcuts. Open **Workshop Pair** and use the full code on each new device. Optionally include a plain `receiver.txt` containing your HTTPS origin in a private reporter ZIP to enable short codes.
+
+### Optional private-network mode
+
+For a Mac-hosted setup without an internet hub, leave out the controller file and install Tailscale on both devices. With the Tailscale CLI on the Mac, **Install Mac dashboard.command** configures a private Tailscale Serve listener. Keep the Mac awake and use the single V1 code Workshop Pair displays. Never expose the legacy listener on port 41783 to the internet.
+
+## Privacy and trust
+
+The internet hub uses HTTPS and authenticated JWE encryption with a per-device key. Only the controller can list computers, create invitations, revoke a pairing and queue limits. A reporter can submit its own summary and receive its own rules and calibration. Network intermediaries can see routing metadata, pseudonymous device IDs and timing. The hub decrypts and stores the latest reports and settings locally, so secure its disk and service account.
+
+A report contains the computer name, pseudonymous device and account identifiers, scan status, timestamps, daily model token totals, weekly meter readings, estimates and applied limits. It excludes prompts, replies, thread titles, project names, source files and provider credentials. Collection uses short-lived local T3 sessions. Protect the **Workshop Usage** directory on each computer. A paired device can supply inaccurate totals. The protocol provides no remote shell or chat access.
 
 ## What a limit means
 
@@ -50,7 +77,7 @@ The distributable is `build/Workshop.zip`. Integration tests use temporary profi
 
 On Windows, run **Disconnect Workshop.cmd** and close any foreground reporter. Use **Workshop Limits → off** locally to remove any remaining hooks. On the Mac use **Workshop Limits → 3**, select the computer and choose **disconnect** to revoke access and remove the cached network report. Regenerate the dashboard.
 
-To stop the Mac services, first remove any local limits, then run:
+To stop internet mode, disable the dedicated tunnel and hub services on their host and unload the Mac usage job. Revoke any old controller credentials by replacing the controller file on both ends. Remove local rules first. Only in legacy Tailscale mode should you also turn off the Workshop Serve route and receiver. For that mode, run:
 
 ```sh
 tailscale serve --https=10000 off

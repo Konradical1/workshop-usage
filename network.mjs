@@ -17,16 +17,16 @@ import { keys } from "./calibration.mjs";
 
 const hash = (s) => createHash("sha256").update(s).digest("hex");
 const identity = /^[a-f0-9]{20}$/;
-const read = (path, def = null) =>
+export const read = (path, def = null) =>
   existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : def;
-function write(path, data) {
+export function write(path, data) {
   mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
   const tmp = path + "." + process.pid + ".tmp";
   writeFileSync(tmp, JSON.stringify(data), { mode: 0o600, flag: "wx" });
   renameSync(tmp, path);
 }
 const invitePath = (out) => join(out, "network", "invite.json");
-const hostDir = (out, id) => {
+export const hostDir = (out, id) => {
   if (!identity.test(id)) throw Error("Invalid device ID");
   return join(out, "network", id);
 };
@@ -38,7 +38,7 @@ export function invite(out) {
   });
   return code.match(/.{4}/g).join("-");
 }
-function safeString(v, n = 128) {
+export function safeString(v, n = 128) {
   if (
     typeof v !== "string" ||
     !v.length ||
@@ -248,8 +248,8 @@ export function saveRule(dir, policy) {
     policy: policy ? validatePolicy(policy) : null,
   });
 }
-export async function manage(out) {
-  const devices = peers(out);
+export async function manage(out, remote = null) {
+  const devices = remote ? await remote({ op: "list" }) : peers(out);
   if (!devices.length) {
     console.log(
       "No network computers yet. Open Workshop Pair on your Mac desktop.",
@@ -289,8 +289,11 @@ export async function manage(out) {
             "Type remove to forget this device and its cached report. Existing local caps remain until removed there: ",
           )
         ).trim() === "remove"
-      )
-        rmSync(selected.dir, { recursive: true, force: true });
+      ) {
+        if (remote) await remote({ op: "remove", id: selected.id });
+        else rmSync(selected.dir, { recursive: true, force: true });
+        console.log("Pairing removed.");
+      }
       return;
     }
     if (action) return;
@@ -300,7 +303,10 @@ export async function manage(out) {
   await configure(out, {
     name: selected.name,
     current: selected.rule ? selected.rule.policy : selected.report?.policy,
-    apply: (p) => saveRule(selected.dir, p),
+    apply: (p) =>
+      remote
+        ? remote({ op: "rule", id: selected.id, policy: p })
+        : saveRule(selected.dir, p),
   });
 }
 const clientPath = (out) => join(out, "reporter.json");
@@ -360,15 +366,17 @@ export async function pair(out, report, url, code) {
 export function disconnect(out) {
   if (existsSync(clientPath(out))) unlinkSync(clientPath(out));
 }
-export async function sync(out, report) {
+export async function sync(out, report, exchange) {
   const client = read(clientPath(out));
   if (!client || client.id !== report.id)
     throw Error("Run Join Workshop on this machine first.");
-  const data = await post(
-    client,
-    "/usage",
-    usageOnly({ ...report, revision: client.revision }),
-  );
+  const publish = () => {
+    const payload = usageOnly({ ...report, revision: client.revision });
+    return client.protocol === 2
+      ? exchange(client, { op: "report", report: payload })
+      : post(client, "/usage", payload);
+  };
+  const data = await publish();
   if (Array.isArray(data.combined) && data.combined.length <= 3)
     write(join(out, "combined.json"), data.combined);
   if (
@@ -382,11 +390,7 @@ export async function sync(out, report) {
     client.revision = data.rule.revision;
     write(clientPath(out), client);
     report.policy = p;
-    await post(
-      client,
-      "/usage",
-      usageOnly({ ...report, revision: client.revision }),
-    );
+    await publish();
     console.log(
       "Updated Workshop limits. Check /hooks in Codex and start a fresh session if needed.",
     );

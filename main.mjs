@@ -1,3 +1,4 @@
+import { hub, createInvite, parseCode, joinHub, exchange } from "./hub.mjs";
 import {
   invite,
   receiver,
@@ -27,6 +28,10 @@ import dashboard from "./dashboard.html";
 import { calibrate, digest } from "./calibration.mjs";
 import { runGuard, configure } from "./guard.mjs";
 const out = join(homedir(), "Workshop Usage");
+const appDir = dirname(process.argv[1]);
+const controllerFile = join(appDir, "controller.json");
+const controllerConfig = () => read(controllerFile, null);
+const admin = (payload) => exchange(controllerConfig(), payload);
 const ledger = join(out, "calibration.json"),
   weekly = join(out, "weekly.json");
 function read(path, defaultValue) {
@@ -221,14 +226,31 @@ async function main(open) {
     if (cached) remote = { ...cached, offline: true };
   }
   const direct = remote ? [current, remote] : [current];
-  const network = controller ? peers(out) : [];
+  let network = controller ? peers(out) : [];
+  const useHub = controller && existsSync(controllerFile);
+  const updates = [];
+  if (useHub) {
+    const cache = join(out, "hub-reports.json");
+    try {
+      network = await admin({ op: "list" });
+      save(cache, JSON.stringify(network));
+    } catch (e) {
+      console.warn(
+        "Network hub unavailable. Showing cached reports.",
+        e.message,
+      );
+      network = read(cache, []);
+      for (const d of network) if (d.report) d.report.offline = true;
+    }
+  }
   for (const d of network) {
     const r = d.report;
     if (!r || direct.some((x) => x.id === r.id)) continue;
     r.network = true;
     r.pending = !!d.rule && d.rule.revision !== r.revision;
     reports.set(r.id, r);
-    if (Math.abs(Date.now() - Date.parse(r.readAt)) > 1200000) continue;
+    if (r.offline || Math.abs(Date.now() - Date.parse(r.readAt)) > 1200000)
+      continue;
     const meters = r.meters.filter(
       (m) =>
         m.valid &&
@@ -251,13 +273,18 @@ async function main(open) {
       ...v,
       units: r.meters.find((m) => m.key === v.key).units,
     }));
-    sendEstimates(d.dir, combined);
+    if (useHub) updates.push({ id: d.id, values: combined });
+    else sendEstimates(d.dir, combined);
     for (const v of combined) {
       const estimate = d.report.estimates.find((e) => e.key === v.key);
       if (estimate && v.fresh && v.estimate != null)
         estimate.estimate = v.estimate;
     }
   }
+  if (updates.length)
+    await admin({ op: "estimates", updates }).catch((e) =>
+      console.warn("Estimates could not be sent:", e.message),
+    );
   save(ledger, JSON.stringify(history));
   let result = forHost(views, current.id);
   const combined = read(join(out, "combined.json"), []);
@@ -371,14 +398,10 @@ async function main(open) {
       output: process.stdout,
     });
     try {
-      const url = existsSync(receiverFile)
+      const preset = existsSync(receiverFile)
         ? readFileSync(receiverFile, "utf8").trim()
-        : (
-            await terminal.question(
-              "Paste the HTTPS address from Workshop Pair on your Mac: ",
-            )
-          ).trim();
-      console.log("Pair " + current.name + " with " + url);
+        : null;
+      console.log("Pair " + current.name + " for usage reporting.");
       console.log(
         "Send usage totals, device and model names, account meter fingerprints and limits. Allow this Mac to update local Workshop prompt rules. No chats or remote shell.",
       );
@@ -388,14 +411,31 @@ async function main(open) {
         )
       ).trim();
       if (!code) throw Error("Pairing cancelled.");
-      await pair(out, current, url, code);
+      if (
+        preset &&
+        new URL(preset).hostname.endsWith(".ts.net") &&
+        !code.includes("@")
+      ) {
+        await pair(out, current, preset, code);
+      } else if (code.toUpperCase().startsWith("V1:")) {
+        const [secret, host] = code.slice(3).split("@");
+        await pair(out, current, "https://" + host + ":10000", secret);
+      } else {
+        await joinHub(out, current, parseCode(code, preset), exchange);
+      }
     } finally {
       terminal.close();
     }
   }
-  if (args.includes("--network") || args.includes("--join")) {
-    await sync(out, current);
-    console.log("Usage report accepted by the Mac.");
+  if (
+    args.includes("--network") ||
+    args.includes("--join") ||
+    (!controller &&
+      args.includes("--auto") &&
+      existsSync(join(out, "reporter.json")))
+  ) {
+    await sync(out, current, exchange);
+    console.log("Usage report accepted by Workshop.");
   }
   save(json, JSON.stringify(current));
   current.weekly = views;
@@ -443,7 +483,9 @@ async function refresh(open) {
     setTimeout(() => refresh(false), 300000);
   }
 }
-if (process.argv[2] === "--hub") {
+if (process.argv[2] === "--sync-hub") {
+  hub(join(appDir, "data"), controllerConfig()).listen(41784, "127.0.0.1");
+} else if (process.argv[2] === "--hub") {
   const server = receiver(out, () => {
     const child = spawn(
       process.execPath,
@@ -454,19 +496,34 @@ if (process.argv[2] === "--hub") {
   });
   server.listen(41783, "127.0.0.1");
 } else if (process.argv[2] === "--invite") {
-  const address = join(dirname(process.argv[1]), "receiver.txt");
-  if (!existsSync(address))
-    throw Error("Set up the Mac receiver before creating a pairing code.");
-  console.log(
-    "Private receiver address: " + readFileSync(address, "utf8").trim(),
-  );
-  console.log(
-    "On the Windows computer, run Join Workshop.cmd and enter this one-time code within 15 minutes. Keep it private.\n\n   " +
-      invite(out) +
-      "\n",
-  );
+  (async () => {
+    const config = controllerConfig();
+    console.log(
+      "Run Join Workshop.cmd on the other computer. This one-time code expires in 15 minutes. Keep it private.",
+    );
+    if (config) {
+      const code = await createInvite(config);
+      console.log(
+        "\nYour personal ZIP    " +
+          code +
+          "\n\nPublic ZIP          " +
+          code +
+          "@" +
+          new URL(config.url).hostname +
+          "\n",
+      );
+    } else {
+      const address = join(appDir, "receiver.txt");
+      if (!existsSync(address)) throw Error("Set up the receiver first.");
+      const host = new URL(readFileSync(address, "utf8").trim()).hostname;
+      console.log("V1:" + invite(out) + "@" + host);
+    }
+  })().catch((e) => {
+    console.error(e.message);
+    process.exitCode = 1;
+  });
 } else if (process.argv[2] === "--devices")
-  manage(out).catch((e) => {
+  manage(out, existsSync(controllerFile) ? admin : null).catch((e) => {
     console.error(e.message);
     process.exitCode = 1;
   });
