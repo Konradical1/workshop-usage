@@ -1,0 +1,912 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+  /><title>Workshop · Machine usage</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      color: #ebece9;
+      background: #101214;
+      font: 14px system-ui;
+      margin: 0;
+      font-variant-numeric: tabular-nums;
+    }
+    main {
+      max-width: 990px;
+      margin: 0 auto;
+      padding: 36px 5%;
+    }
+    header,
+    nav,
+    .row,
+    .legend,
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    header {
+      padding-bottom: 24px;
+      border-bottom: 1px solid #303436;
+    }
+    header b {
+      font-size: 16px;
+      letter-spacing: -0.4px;
+    }
+    .logo {
+      display: inline-block;
+      vertical-align: middle;
+      transform: skew(-17deg);
+      width: 7px;
+      height: 17px;
+      background: #baeca1;
+      margin: 0 21px 3px 4px;
+      box-shadow: 10px 0 #78aeef;
+    }
+    h1 {
+      font-weight: 550;
+      font-size: 30px;
+      letter-spacing: -1px;
+      margin: 30px 0 6px;
+    }
+    h2 {
+      letter-spacing: -0.5px;
+      font-size: 19px;
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+    p,
+    small,
+    footer,
+    .hint {
+      color: #a1a9ae;
+      line-height: 1.6;
+    }
+    p {
+      margin: 4px 0 18px;
+    }
+    small {
+      font-size: 12px;
+    }
+    button,
+    select,
+    .action {
+      background: #222629;
+      color: #e3e7e9;
+      border: 1px solid #363b40;
+      border-radius: 7px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font: 13px system-ui;
+    }
+    button:hover,
+    .action:hover {
+      background: #33373a;
+    }
+    a {
+      color: #bee1ff;
+      text-decoration: none;
+    }
+    nav {
+      margin: 22px 0 16px;
+    }
+    .legend {
+      justify-content: flex-start;
+      font-size: 13px;
+    }
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+    article {
+      background: #191c1f;
+      padding: 22px;
+      border: 1px solid #303437;
+      border-radius: 13px;
+      margin: 14px 0;
+    }
+    .bar {
+      height: 12px;
+      display: flex;
+      overflow: hidden;
+      border-radius: 4px;
+      background: #303437;
+      margin: 18px 0 12px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 16px 0 12px;
+    }
+    .grid strong {
+      display: block;
+      font-size: 21px;
+      font-weight: 520;
+      margin-top: 3px;
+    }
+    .big {
+      font-size: 24px;
+      font-weight: 550;
+      letter-spacing: -0.5px;
+    }
+    .notice {
+      color: #ffcc92;
+    }
+    .pill {
+      color: #b6dea0;
+    }
+    summary {
+      cursor: pointer;
+      color: #b0bdc5;
+    }
+    details {
+      border-top: 1px solid #33373b;
+      padding-top: 12px;
+      margin-top: 16px;
+    }
+    table {
+      width: 100%;
+      font-size: 13px;
+      margin-top: 12px;
+      border-collapse: collapse;
+    }
+    td,
+    th {
+      text-align: right;
+      padding: 7px 0;
+      overflow-wrap: anywhere;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+    }
+    th {
+      font-weight: 450;
+      color: #a5a9af;
+    }
+    footer {
+      margin-top: 26px;
+      font-size: 13px;
+    }
+    #error {
+      color: #ffb39d;
+    }
+    .actions {
+      gap: 8px;
+    }
+    #target {
+      font-size: 12px;
+    }
+    input[type="number"] {
+      width: 118px;
+      background: #151819;
+      border: 1px solid #49545c;
+      border-radius: 5px;
+      color: inherit;
+      padding: 6px;
+    }
+    label {
+      cursor: pointer;
+    }
+    input:focus-visible,
+    button:focus-visible,
+    select:focus-visible {
+      outline: 2px solid #a3d6fe;
+    }
+    @media (max-width: 540px) {
+      main {
+        padding: 20px 14px;
+      }
+      article {
+        padding: 16px;
+      }
+      .grid strong {
+        font-size: 18px;
+      }
+      h1 {
+        font-size: 26px;
+      }
+      td {
+        max-width: 110px;
+        font-size: 12px;
+      }
+      .legend {
+        gap: 9px;
+      }
+      header {
+        gap: 12px;
+      }
+      .row {
+        gap: 8px;
+      }
+      .big {
+        font-size: 22px;
+      }
+    }
+    .meters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .quota {
+      padding: 15px;
+      background: #191c1f;
+      border: 1px solid #303437;
+      border-radius: 12px;
+    }
+    .quota strong {
+      display: block;
+      font-weight: 550;
+      font-size: 24px;
+      margin-top: 6px;
+    }
+    .quota .bar {
+      margin: 10px 0;
+      height: 6px;
+    }
+    .quota small {
+      display: block;
+    }
+    #limits {
+      margin: 16px 0 10px;
+      border-radius: 12px;
+      background: #191c1f;
+      border: 1px solid #303437;
+    }
+    .machine {
+      display: grid;
+      gap: 12px;
+      padding: 16px;
+      grid-template-columns: 1.55fr repeat(3, 1fr) 1.25fr;
+      align-items: start;
+      overflow-wrap: anywhere;
+    }
+    .machine + .machine {
+      border-top: 1px solid #303437;
+    }
+    .machine b,
+    .machine small {
+      display: block;
+    }
+    .machine b {
+      font-weight: 550;
+      margin: 2px 0;
+    }
+    .machine .host b {
+      font-size: 15px;
+    }
+    @media (max-width: 730px) {
+      .machine {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px 6px;
+        font-size: 13px;
+      }
+      .machine .host,
+      .machine .models {
+        grid-column: 1/-1;
+      }
+      .machine .host {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 4px;
+      }
+      .machine .models small,
+      .machine .models b {
+        display: inline;
+        margin-right: 6px;
+      }
+    }
+    .sub {
+      font-size: 18px;
+      font-weight: 550;
+      margin: 24px 0 6px;
+    }
+    #estimate {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 10px 0;
+    }
+    #estimate input {
+      width: 140px;
+    }
+    #estimate output {
+      font-size: 14px;
+      color: #b9e59f;
+    }
+    @media (max-width: 540px) {
+      .meters {
+        grid-template-columns: 1fr;
+      }
+      .quota strong {
+        font-size: 21px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <b><i class="logo"></i>Workshop</b>
+      <div class="actions">
+        <button id="import">Add report</button
+        ><input id="files" type="file" accept=".json" multiple hidden /><a
+          class="action"
+          href="https://app.t3.codes/"
+          rel="noreferrer"
+          >Open T3 ↗</a
+        >
+      </div>
+    </header>
+    <h1>Machine limits</h1>
+    <small
+      >Weekly caps and estimated usage per computer. Fable also counts toward
+      Claude overall.</small
+    >
+    <section id="limits" aria-label="Machine limits"></section>
+    <small
+      >Use <b>Workshop Pair</b> on your Mac to add a computer over Tailscale.
+      Open <b>Workshop Limits</b> to change prompt rules. Only clients with
+      trusted hooks enforce them.</small
+    >
+    <h2 class="sub">Weekly subscription usage</h2>
+    <div class="row">
+      <small id="scan"></small><small>Account totals from T3</small>
+    </div>
+    <div class="meters" id="meters"></div>
+    <details id="calculator">
+      <summary>Estimate a workload</summary>
+      <div id="estimate">
+        <select id="plan" aria-label="Subscription"></select>
+        <input
+          type="number"
+          min="0"
+          id="volume"
+          aria-label="Token count"
+          value="10000000"
+          step="any"
+        />
+        <select id="measure" aria-label="Workload">
+          <option value="tokensPerPoint">Total tokens</option>
+          <option value="outputPerPoint">Output tokens</option>
+        </select>
+        <output id="forecast" aria-live="polite"></output>
+      </div>
+      <small
+        >Uses your past mix of models, speed and caching. Fable also draws from
+        Claude overall. Web activity and reporting delays can skew estimates.
+        Never add the two Claude meters together.</small
+      >
+    </details>
+    <h2 class="sub">Machine usage</h2>
+    <p id="range"></p>
+    <nav>
+      <div class="legend" id="legend"></div>
+      <div class="actions">
+        <select id="models" aria-label="Provider or model">
+          <option value="all">All models</option>
+          <option value="codex">GPT / Codex</option>
+          <option value="claude">All Claude</option>
+          <option value="fable">Fable only</option>
+        </select>
+        <select id="metric" aria-label="Token metric">
+          <option value="output">Output tokens</option>
+          <option value="all">All tokens</option>
+          <option value="input">Input tokens</option></select
+        ><select id="days" aria-label="Date range">
+          <option value="1">Today</option>
+          <option value="7" selected>Last 7 days</option>
+          <option value="30">Last 30 days</option>
+        </select>
+      </div>
+    </nav>
+    <div id="error" role="alert"></div>
+    <div id="cards"></div>
+    <footer>
+      The date and model filters affect token totals only. Weekly estimates use
+      each provider’s reset time and the computer running the agent. Imported
+      reports show snapshots and never change local rules. Local token targets
+      are reminders. Open Workshop Limits to restrict new prompts on a
+      machine.<br /><br />T3 Code mobile &nbsp;
+      <a
+        href="https://apps.apple.com/us/app/t3-code-remote-claude-more/id6787819824"
+        rel="noreferrer"
+        >iPhone &amp; iPad ↗</a
+      >
+      &nbsp;
+      <a
+        href="https://play.google.com/store/apps/details?id=com.t3tools.t3code"
+        rel="noreferrer"
+        >Android ↗</a
+      >
+    </footer>
+  </main>
+  <script>
+    const initial = __DATA__;
+    const $ = (id) => document.getElementById(id),
+      today = initial[0].until,
+      reports = new Map(initial.map((x) => [x.id, x]));
+    const colors = ["#8dbeff", "#e6a078", "#b9e59f"],
+      names = ["GPT / Codex", "Fable", "Other Claude"];
+    const fmt = new Intl.NumberFormat("en-US", {
+      notation: "compact",
+      maximumFractionDigits: 2,
+    });
+    const full = (n) => n.toLocaleString("en-US");
+    const e = (s) =>
+      String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+    const label = (i) =>
+      '<span><i class="dot" style="background:' +
+      colors[i] +
+      '"></i>' +
+      names[i] +
+      "</span>";
+
+    const namesByKey = {
+      gpt: "GPT / Codex",
+      claude: "Claude overall",
+      fable: "Fable",
+    };
+    const weeks = initial[0].weekly ?? [];
+    const when = (t) =>
+      new Date(t).toLocaleString("en-US", {
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+      });
+    const near = (n) =>
+      n == null ? "Learning" : "≈ " + Number(n.toFixed(2)) + "%";
+    const color = { gpt: colors[0], claude: colors[2], fable: colors[1] };
+    function weeklyMeters() {
+      $("scan").textContent =
+        "Report from " +
+        when(initial[0].readAt) +
+        (initial[0].auto ? " · Refresh page for new readings" : "");
+      $("meters").innerHTML =
+        weeks
+          .map((v, i) => {
+            const stale =
+              !v.fresh ||
+              Date.now() - v.checked > 1200000 ||
+              v.end <= Date.now();
+            const note = stale
+              ? "Waiting for current data"
+              : v.perPoint
+                ? fmt.format(v.tokensPerPoint) +
+                  " tokens per 1% · " +
+                  Number(v.points.toFixed(1)) +
+                  " pts sampled"
+                : "Learning · " +
+                  Number(v.points.toFixed(1)) +
+                  " of 2 pts observed";
+            return (
+              '<div class="quota"><div class="row"><b>' +
+              e(namesByKey[v.key]) +
+              "</b><small>" +
+              e(when(v.checked)) +
+              "</small></div><strong>" +
+              e(v.used) +
+              '% used</strong><div class="bar"><i style="width:' +
+              Math.min(100, v.used) +
+              "%;background:" +
+              color[v.key] +
+              '"></i></div><small class="' +
+              (stale ? "notice" : "") +
+              '">' +
+              e(note) +
+              "</small><small>Resets " +
+              e(when(v.end)) +
+              "</small></div>"
+            );
+          })
+          .join("") ||
+        "<small>Waiting for a signed-in provider to report its weekly meter. Check Usage → Limits in T3.</small>";
+      $("calculator").hidden = !weeks.length;
+      $("plan").innerHTML = weeks
+        .map(
+          (v, i) =>
+            '<option value="' + i + '">' + e(namesByKey[v.key]) + "</option>",
+        )
+        .join("");
+      const forecast = () => {
+        const v = weeks[+$("plan").value];
+        if (!v) return;
+        const rate = v[$("measure").value];
+        const n = $("volume").valueAsNumber;
+        $("forecast").textContent = !(n >= 0)
+          ? "Enter a positive count"
+          : !rate
+            ? "Still learning"
+            : near(n / rate) + " of one week";
+      };
+      $("volume").oninput =
+        $("measure").onchange =
+        $("plan").onchange =
+          forecast;
+      forecast();
+    }
+    weeklyMeters();
+    function machineLimits(r) {
+      const rule = r.policy;
+      const known =
+        rule === null ||
+        (Array.isArray(rule?.providers) &&
+          rule.providers.every((p) => p === "gpt" || p === "claude") &&
+          Array.isArray(rule.models) &&
+          rule.models.every((m) => typeof m === "string") &&
+          rule.caps &&
+          typeof rule.caps === "object" &&
+          !Array.isArray(rule.caps) &&
+          Object.values(rule.caps).every(
+            (n) => Number.isFinite(n) && n >= 0 && n <= 100,
+          ));
+      const models = known && rule ? rule.models : [];
+      const stale = r.offline || Date.now() - Date.parse(r.readAt) > 1200000;
+      const stamp =
+        (r.offline ? "Offline · " : stale ? "Older report · " : "") +
+        when(r.readAt);
+      const cell = (name, title, detail, warn = false) =>
+        "<div><small>" +
+        e(name) +
+        '</small><b class="' +
+        (warn ? "notice" : "") +
+        '">' +
+        e(title) +
+        "</b><small>" +
+        e(detail) +
+        "</small></div>";
+      const columns = Object.keys(namesByKey)
+        .map((key) => {
+          const provider = key === "fable" ? "claude" : key;
+          const cap = known ? rule?.caps[key] : undefined;
+          const rawLimit = known ? rule?.tokenCaps?.[key] : null;
+          const limit =
+            Number.isSafeInteger(rawLimit) && rawLimit >= 0 ? rawLimit : null;
+          const denied =
+            known &&
+            rule &&
+            (!rule.providers.includes(provider) ||
+              cap === 0 ||
+              limit === 0 ||
+              (key === "fable" &&
+                (rule.caps.claude === 0 || rule.tokenCaps?.claude === 0)) ||
+              (models.length &&
+                !models.some((m) =>
+                  key === "fable"
+                    ? /fable/i.test(m)
+                    : key === "claude"
+                      ? /^(claude|opus|sonnet|haiku|fable)/i.test(m)
+                      : !/^(claude|opus|sonnet|haiku|fable)/i.test(m),
+                )));
+          const reading = Array.isArray(r.estimates)
+            ? r.estimates.find((v) => v?.key === key)
+            : null;
+          const v =
+            reading ??
+            weeks.find(
+              (v) => v.key === key && v.shares.some((s) => s.host === r.id),
+            );
+          const share = reading
+            ? reading.estimate
+            : v?.shares.find((s) => s.host === r.id)?.points;
+          const fresh =
+            !stale &&
+            v?.fresh === true &&
+            Number.isFinite(v.end) &&
+            v.end > Date.now() &&
+            Number.isFinite(v.checked) &&
+            Math.abs(Date.now() - v.checked) <= 1200000;
+          const value = !fresh
+            ? "No reading"
+            : Number.isFinite(share)
+              ? near(share) + " used"
+              : "Learning";
+          const rawTokens = reading
+            ? reading.tokens
+            : v?.shares.find((s) => s.host === r.id)?.tokens;
+          const tokens =
+            !stale &&
+            Number.isSafeInteger(rawTokens) &&
+            rawTokens >= 0 &&
+            (reading?.tokensFresh == null
+              ? fresh
+              : reading.tokensFresh === true &&
+                reading.end > Date.now() &&
+                Math.abs(Date.now() - reading.tokenChecked) <= 1200000)
+              ? rawTokens
+              : null;
+          const reached =
+            (limit != null && tokens != null && tokens >= limit) ||
+            (fresh &&
+              cap != null &&
+              (Number.isFinite(share) ? share : v.used) >= cap);
+          const title = !known
+            ? "Unknown"
+            : denied
+              ? "Blocked"
+              : [
+                  cap != null ? cap + "% cap" : "",
+                  limit != null ? full(limit) + " tokens" : "",
+                ]
+                  .filter(Boolean)
+                  .join(" · ") || "No cap";
+          const detail =
+            value +
+            (limit != null
+              ? tokens == null
+                ? " · Token count unavailable"
+                : " · " + full(tokens) + " tokens used"
+              : "");
+          return cell(
+            namesByKey[key],
+            title,
+            !denied && reached ? detail + " · Limit reached" : detail,
+            denied ||
+              reached ||
+              (!fresh && cap != null) ||
+              (limit != null && tokens == null),
+          );
+        })
+        .join("");
+      const allowed = !known
+        ? "Not reported"
+        : rule && !rule.providers.length
+          ? "Paused"
+          : models.length
+            ? models.join(", ")
+            : "All enabled models";
+      return (
+        '<div class="machine"><div class="host"><b>' +
+        e(r.name) +
+        '</b><small class="' +
+        (stale ? "notice" : "") +
+        '">' +
+        e(stamp) +
+        (r.network ? (r.pending ? " · Limits pending" : " · Network") : "") +
+        "</small></div>" +
+        columns +
+        '<div class="models"><small>Model rules</small><b>' +
+        e(allowed) +
+        "</b></div></div>"
+      );
+    }
+    const targets = new Map();
+    function render() {
+      $("limits").innerHTML = [...reports.values()].map(machineLimits).join("");
+      const days = +$("days").value,
+        metric = $("metric").value,
+        provider = $("models").value;
+      const visible = (i) =>
+        provider === "all" ||
+        (provider === "codex" && i === 0) ||
+        (provider === "claude" && i !== 0) ||
+        (provider === "fable" && i === 1);
+      $("legend").innerHTML = names
+        .map((_, i) => (visible(i) ? label(i) : ""))
+        .join("");
+      const date = new Date(today + "T12:00:00Z");
+      date.setUTCDate(date.getUTCDate() - days + 1);
+      const first = date.toISOString().slice(0, 10);
+      const entries = [...reports.values()].map((r) => {
+        const totals = [0, 0, 0],
+          models = new Map();
+        for (const b of r.rows)
+          if (b.day >= first && b.day <= today) {
+            const i =
+              b.provider === "codex" ? 0 : /fable/i.test(b.model) ? 1 : 2;
+            if (!visible(i)) continue;
+            totals[i] += metric === "all" ? b.input + b.output : b[metric];
+            const m = models.get(b.model) || [0, 0];
+            m[0] += b.input;
+            m[1] += b.output;
+            models.set(b.model, m);
+          }
+        return { r, totals, models, total: totals.reduce((a, b) => a + b, 0) };
+      });
+      const sum = entries.reduce((a, b) => a + b.total, 0),
+        max = Math.max(1, ...entries.map((x) => x.total));
+      $("range").textContent =
+        first +
+        " – " +
+        today +
+        "   ·   Eastern time   ·   " +
+        entries.length +
+        " machine" +
+        (entries.length === 1 ? "" : "s") +
+        "   ·   " +
+        full(sum) +
+        " " +
+        $("metric").selectedOptions[0].text.toLowerCase();
+      $("cards").innerHTML = "";
+      for (const { r, totals, models, total } of entries) {
+        const article = document.createElement("article");
+        const incomplete = ["codex", "claude"].filter(
+          (p) => !r.sources.some((s) => s.provider === p && s.status === "ok"),
+        );
+        const stamp = new Date(r.readAt);
+        const stale =
+          r.offline ||
+          r.until < today ||
+          r.since > first ||
+          Date.now() - stamp > 3600000;
+        article.innerHTML =
+          '<div class="row"><div><h2>' +
+          e(r.name) +
+          '</h2><small class="' +
+          (stale ? "notice" : "") +
+          '">' +
+          (r.offline
+            ? "Offline · Last scan "
+            : stale
+              ? "Older snapshot · "
+              : "") +
+          e(stamp.toLocaleString()) +
+          '</small></div><div><div class="big" title="' +
+          full(total) +
+          '">' +
+          fmt.format(total) +
+          "</div><small>" +
+          (sum
+            ? ((100 * total) / sum).toFixed(1) + "% of shown usage"
+            : "No recorded tokens") +
+          "</small></div></div>" +
+          (incomplete.length &&
+          !r.rows.length &&
+          r.sources.every((s) => s.status === "missing")
+            ? '<p class="notice">No local history yet. Sign in and run a thread on this machine to start tracking.</p>'
+            : incomplete.length
+              ? '<p class="notice">Check Usage access or refresh in T3 for ' +
+                incomplete.join(" and ") +
+                ". Totals may be incomplete.</p>"
+              : "") +
+          '<div class="bar">' +
+          totals
+            .map(
+              (n, i) =>
+                '<i style="background:' +
+                colors[i] +
+                ";width:" +
+                (100 * n) / max +
+                '%"></i>',
+            )
+            .join("") +
+          "</div>" +
+          '<div class="grid">' +
+          totals
+            .map((n, i) =>
+              !visible(i)
+                ? ""
+                : "<div><small>" +
+                  e(names[i]) +
+                  '</small><strong title="' +
+                  full(n) +
+                  '">' +
+                  fmt.format(n) +
+                  "</strong></div>",
+            )
+            .join("") +
+          "</div>" +
+          "<details><summary>Models and target</summary><table><thead><tr><th>Model</th><th>Input</th><th>Output</th></tr></thead><tbody>" +
+          [...models]
+            .sort((a, b) => b[1][1] - a[1][1])
+            .map(
+              ([model, m]) =>
+                "<tr><td>" +
+                e(model) +
+                "</td><td>" +
+                full(m[0]) +
+                "</td><td>" +
+                full(m[1]) +
+                "</td></tr>",
+            )
+            .join("") +
+          '</tbody></table><p></p><label>Target for this view <input type="number" min="0" placeholder="Tokens"></label> <small class="meter"></small></details>';
+        const key =
+            "target-" + r.id + "-" + days + "-" + metric + "-" + provider,
+          field = article.querySelector("input"),
+          meter = article.querySelector(".meter");
+        try {
+          field.value = localStorage.getItem(key) || "";
+        } catch {}
+        field.value = targets.get(key) ?? field.value;
+        const update = () => {
+          const cap = Number(field.value);
+          meter.textContent =
+            cap > 0
+              ? Math.round((total / cap) * 100) +
+                "% used · " +
+                full(Math.abs(cap - total)) +
+                (total > cap ? " over" : " remaining")
+              : "";
+          meter.className = total >= cap ? "notice" : "pill";
+        };
+        field.oninput = () => {
+          targets.set(key, field.value);
+          try {
+            localStorage.setItem(key, field.value);
+          } catch {}
+          update();
+        };
+        update();
+        {
+          const badge = document.createElement("small");
+          badge.textContent = meter.textContent;
+          badge.className = meter.className;
+          article.append(badge);
+          const details = article.querySelector("details");
+          details.ontoggle = () => {
+            badge.hidden = details.open;
+          };
+          field.addEventListener("input", () => {
+            badge.textContent = meter.textContent;
+            badge.className = meter.className;
+          });
+        }
+        $("cards").append(article);
+      }
+    }
+    function valid(r) {
+      return (
+        r?.version === 1 &&
+        typeof r.id === "string" &&
+        r.id.length > 0 &&
+        typeof r.name === "string" &&
+        r.zone === "America/New_York" &&
+        Number.isFinite(Date.parse(r.readAt)) &&
+        [r.since, r.until].every((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)) &&
+        Array.isArray(r.sources) &&
+        r.sources.every((s) => s && typeof s.provider === "string") &&
+        Array.isArray(r.rows) &&
+        r.rows.every(
+          (b) =>
+            b &&
+            ["codex", "claude"].includes(b.provider) &&
+            typeof b.model === "string" &&
+            typeof b.day === "string" &&
+            [b.input, b.output].every((n) => Number.isSafeInteger(n) && n >= 0),
+        )
+      );
+    }
+    $("import").onclick = () => $("files").click();
+    $("files").onchange = async () => {
+      $("error").textContent = "";
+      for (const f of $("files").files)
+        try {
+          if (f.size > 5000000) throw Error();
+          const r = JSON.parse(await f.text());
+          if (!valid(r)) throw Error();
+          if (
+            reports.has(r.id) &&
+            Date.parse(reports.get(r.id).readAt) >= Date.parse(r.readAt)
+          ) {
+            $("error").textContent =
+              "This computer already has an equal or newer report.";
+            continue;
+          }
+          reports.set(r.id, r);
+        } catch {
+          $("error").textContent = "Choose a valid Workshop JSON report.";
+        }
+      $("files").value = "";
+      render();
+    };
+    $("models").onchange = $("days").onchange = $("metric").onchange = render;
+    render();
+  </script>
+</html>

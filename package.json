@@ -1,0 +1,9 @@
+{
+  "name": "workshop-machines",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "ws": "^8.23.4"
+  }
+}

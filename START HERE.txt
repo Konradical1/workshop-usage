@@ -1,0 +1,29 @@
+WORKSHOP  /  Separate chats, one usage dashboard
+
+First time on the Mac? Install T3 Code and its t3 command, Node.js 22+,
+Python 3 and the Tailscale CLI. Start T3, then run Install Mac dashboard.command.
+This enables a receiver only on your private tailnet and creates desktop shortcuts.
+Already using T3 Code on Windows? Skip provider setup. Keep using your local
+T3 environment with your own ChatGPT and Claude accounts. Fable uses Claude.
+
+1. Get Node.js 22+ from https://nodejs.org/ and Tailscale from
+   https://tailscale.com/download/windows if needed. Sign into the same
+   private Tailscale network as the Mac. Keep both computers online.
+2. On Windows, open local T3 Code. Enable usage for both providers if asked.
+   Under Settings > Environments, switch off the Mac here if its chats appear.
+   Do not disable the local environment. No T3 Connect sign-in is required.
+3. Open Workshop Pair on the Mac desktop. Run Join Workshop.cmd on Windows
+   and enter the receiver address if requested, then the one-time code. Use only on your own computers.
+4. Open Workshop Usage on the Mac desktop. Open Workshop Limits and select
+   3 to set weekly token or percentage caps, providers and models.
+   Changes arrive on the next successful five-minute refresh. After adding
+   rules, trust Workshop in Codex /hooks and approve Claude hooks if prompted.
+   Start fresh sessions. Only clients honoring these hooks can block new turns.
+
+No shared drive is needed. Nothing is uploaded to a public dashboard.
+Your Windows computer sends aggregated usage and local limit settings only.
+See README.md for the exact fields, limitations, repair and removal.
+
+For a new installation, install T3 Code desktop from https://t3.codes/download
+and sign in to the providers locally. The Set up scripts are optional CLI
+helpers. Windows users should install Git for Windows first.

@@ -1,0 +1,12 @@
+node_modules/
+build/
+.DS_Store
+*.zip
+*.workshop.json
+receiver.txt
+ssh-peer.txt
+reporter.json
+network/
+.env*
+*.log
+*.pem
