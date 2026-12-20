@@ -1,5 +1,7 @@
 WORKSHOP  /  Pair another Windows computer
 
+For the full Windows setup with a local-only chat sidebar, read WINDOWS.md.
+
 Already have a Workshop Mac dashboard? No VPN, shared folder or T3 Connect
 sign-in is needed for an internet hub. Keep using your local T3 Code app.
 
@@ -20,8 +22,11 @@ sign-in is needed for an internet hub. Keep using your local T3 Code app.
    Start fresh sessions. Only clients honoring these hooks can block new turns.
 
 The always-on hub stores usage summaries and rules while your Mac is asleep.
-Keep T3 running on computers that report usage. Turn off remote computers
-under T3 Settings > Environments on each device to keep chat lists separate.
+Keep T3 running on computers that report usage. To show only Windows chats on
+this desktop, open T3 Settings > Environments > List. Keep this Windows PC's
+named entry on and switch off all other machines. With a Windows background
+service, leave the separate Local environment switch off. Workshop reporting
+to the Mac continues with the Mac entry switched off here.
 
 If this is your first installation anywhere, see README.md to set up your own
 hub and controller. The public ZIP has no built-in service or credentials.

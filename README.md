@@ -2,7 +2,9 @@
 
 A private, self-hosted usage dashboard for your own [T3 Code](https://github.com/pingdotgg/t3code) computers. Keep each computer's chat list separate. See GPT / Codex, Claude and Fable usage together, then set optional limits for each machine. This is an independent companion to T3 Code.
 
-[Download the latest ZIP](https://github.com/Konradical1/workshop-usage/releases/latest/download/Workshop.zip) · [Setup instructions](START%20HERE.txt)
+[Windows setup with only this PC’s chats](WINDOWS.md) · [Download the latest ZIP](https://github.com/Konradical1/workshop-usage/releases/latest/download/Workshop.zip) · [Quick start](START%20HERE.txt)
+
+**Keep Windows and Mac chats separate.** In the Windows T3 Code desktop app, open **Settings → Environments → List**. Keep the Windows PC’s named entry on and switch off the Mac and any other PCs. When the Windows background service runs T3, keep the separate **Local environment** switch off so the desktop app uses that service. Workshop can still send the Windows usage report to the Mac. See the [full Windows setup](WINDOWS.md) for the service, desktop, separate Codex sign-in, and reporter steps.
 
 ## Join with one code
 
@@ -11,7 +13,7 @@ If you already have a Workshop internet hub, you need [Node.js 22+](https://node
 1. On your Mac, open **Workshop Pair**. Keep the one-time code private. A new code replaces the previous one and expires after 15 minutes.
 2. Extract the ZIP on Windows. Run **Join Workshop.cmd**. Enter the short code for a preconfigured ZIP or paste the full code with the `@hostname` suffix for the public ZIP. Both use a single field. Enter a code only from a trusted dashboard you control. Pairing allows that controller to update local Workshop limits.
 3. Open **Workshop Usage** on the Mac to refresh the dashboard. Use **Workshop Limits → 3** to manage paired computers. The Windows task sends an initial report and updates every five minutes while signed in with local T3 running. If task registration fails, leave the foreground reporter open. **Repair reporting.cmd** reinstalls the background task.
-4. Under T3 **Settings → Environments**, turn off any remote computer whose chats you don't want in this device's sidebar. This is a device preference. For separate workspaces, use local T3 environments. Workshop does not require T3 Connect.
+4. For a Windows-only sidebar, follow [Show only this PC’s chats](WINDOWS.md#show-only-this-pcs-chats). The Environments list is a client preference. Workshop report pairing works independently of it.
 
 ### Windows setup and troubleshooting
 
