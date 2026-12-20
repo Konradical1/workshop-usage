@@ -13,6 +13,12 @@ If you already have a Workshop internet hub, you need [Node.js 22+](https://node
 3. Open **Workshop Usage** on the Mac to refresh the dashboard. Use **Workshop Limits → 3** to manage paired computers. The Windows task sends an initial report and updates every five minutes while signed in with local T3 running. If task registration fails, leave the foreground reporter open. **Repair reporting.cmd** reinstalls the background task.
 4. Under T3 **Settings → Environments**, turn off any remote computer whose chats you don't want in this device's sidebar. This is a device preference. For separate workspaces, use local T3 environments. Workshop does not require T3 Connect.
 
+### Windows setup and troubleshooting
+
+- The `t3` CLI and the **T3 Code (Beta)** Start menu app are separate installs. Use the [official Windows desktop installer](https://t3.codes/download) for the app. If a T3 background service already runs for this profile, leave **Local environment** off in the desktop app and connect it to that service as a saved environment. Turning on the desktop backend while the service owns the same T3 home causes **This T3 home is unavailable**. See [Desktop app as a remote only](https://t3.codes/docs/remote-access#desktop-app-as-a-remote-only).
+- If Windows blocks a PowerShell helper from the downloaded ZIP, install missing tools through the desktop app or with `npm install --global t3 @anthropic-ai/claude-code @openai/codex`. Reopen the terminal after installation. **Machine usage** verifies that Workshop can read the local T3 server. If task registration is blocked, leave the foreground reporter open for five-minute refreshes.
+- To use a different Codex account in T3, configure a separate **CODEX_HOME path** under **Settings → Providers → Codex** and sign in to that profile. Workshop reads usage from T3 and applies its hooks to the configured provider homes. A Codex shadow home shares hooks with its base home. Use a separate home for account and hook isolation.
+
 ## Host your own dashboard
 
 The public ZIP contains no login, hub address or pairing credential. Each owner runs their own hub. A single computer can use **Machine usage** without any hub.
@@ -71,7 +77,7 @@ sh build.sh
 node --test *.test.mjs
 ```
 
-The distributable is `build/Workshop.zip`. Integration tests use temporary profiles and two isolated loopback T3 instances. Run `node workshop.cjs --watch --network --no-open` from the extracted directory for a foreground Windows reporter after pairing. For a single computer, use the **Machine usage** launcher. The optional setup scripts install missing provider tools from their vendors and initiate local sign-ins.
+The distributable is `build/Workshop.zip`. Integration tests use temporary profiles and two isolated loopback T3 instances. Run `node workshop.cjs --watch --network --no-open` from the extracted directory for a foreground Windows reporter after pairing. For a single computer, use the **Machine usage** launcher. The optional setup scripts install missing provider tools and initiate local sign-ins.
 
 ## Disconnect or remove
 

@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   mkdtempSync,
+  existsSync,
   readFileSync,
   mkdirSync,
   writeFileSync,
@@ -11,8 +12,44 @@ import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
 import { calibrate, tally, readings } from "./calibration.mjs";
-import { check, changeHooks, validatePolicy } from "./guard.mjs";
+import { check, changeHooks, installPolicy, validatePolicy } from "./guard.mjs";
 import { boundary } from "./report.mjs";
+
+test("Workshop limits follow the T3 Codex profile", () => {
+  const root = mkdtempSync(join(tmpdir(), "workshop-profiles-"));
+  const original = { T3CODE_HOME: process.env.T3CODE_HOME, CODEX_HOME: process.env.CODEX_HOME };
+  const userdata = join(root, "t3", "userdata");
+  const codex = join(root, "t3-codex");
+  const desktop = join(root, "desktop-codex");
+  const out = join(root, "usage");
+  try {
+    process.env.T3CODE_HOME = join(root, "t3");
+    process.env.CODEX_HOME = desktop;
+    mkdirSync(userdata, { recursive: true });
+    writeFileSync(
+      join(userdata, "settings.json"),
+      JSON.stringify({
+        providerInstances: {
+          codex: { config: { homePath: codex } },
+          claudeAgent: { config: { homePath: join(root, "t3-claude") } },
+        },
+      }),
+    );
+    installPolicy(out, { providers: ["gpt", "claude"], models: [], caps: { gpt: 0 } });
+    const hooks = join(codex, "hooks.json");
+    assert.equal(existsSync(join(desktop, "hooks.json")), false);
+    assert.match(readFileSync(hooks, "utf8"), /UserPromptSubmit/);
+    installPolicy(out, null);
+    assert.deepEqual(JSON.parse(readFileSync(hooks, "utf8")), { hooks: {} });
+  } finally {
+    for (const [key, value] of Object.entries(original)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 const now = Date.parse("2026-12-19T18:00:00Z"),
   end = now + 6 * 86400000,
   account = "a".repeat(20);

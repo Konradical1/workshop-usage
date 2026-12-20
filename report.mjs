@@ -1,15 +1,20 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { hostname, homedir } from "node:os";
-import { join } from "node:path";
+import { delimiter, isAbsolute, join } from "node:path";
 import { readings, tally } from "./calibration.mjs";
+import { t3Home, t3Settings } from "./t3.mjs";
 import WebSocket from "ws";
 
-const home = process.env.T3CODE_HOME || join(homedir(), ".t3");
+const home = t3Home();
 const userdata = join(home, "userdata");
 const file = (name) => join(userdata, name);
 const windows = process.platform === "win32";
 const locations = [join(homedir(), ".local", "bin"), join(home, "bin")];
+if (windows) {
+  if (process.env.APPDATA) locations.push(join(process.env.APPDATA, "npm"));
+  locations.push(...(process.env.PATH ?? "").split(delimiter).filter(isAbsolute));
+}
 const cli = locations
   .flatMap((dir) =>
     (windows ? ["t3.exe", "t3.cmd"] : ["t3"]).map((name) => join(dir, name)),
@@ -23,7 +28,7 @@ function run(...args) {
     windowsHide: true,
   };
   if (windows && cli?.endsWith(".cmd")) {
-    // Both the desktop app and official standalone installer ship a cmd shim.
+    // Desktop, standalone, and npm installs may provide a cmd shim.
     // Pass only fixed switches and a validated opaque session id to cmd.
     if (!args.every((a) => /^[a-zA-Z0-9_.:-]+$/.test(a)))
       throw Error("Invalid CLI argument");
@@ -159,9 +164,7 @@ export async function collect() {
     throw Error("Expected a loopback T3 server.");
   const id = readFileSync(file("environment-id"), "utf8").trim();
   if (!id) throw Error("Missing T3 environment identity.");
-  const settings = existsSync(file("settings.json"))
-    ? JSON.parse(readFileSync(file("settings.json"), "utf8"))
-    : {};
+  const settings = t3Settings();
   const untilDay = day(Date.now());
   const url = origin.replace("http:", "ws:") + "/ws?orchestrationProtocol=2";
   const session = JSON.parse(

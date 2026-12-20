@@ -1,6 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
+title Join Workshop
 where node.exe >nul 2>&1
 if errorlevel 1 (
  echo Install Node.js 22 or newer from https://nodejs.org/ and try again.

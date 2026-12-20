@@ -2,28 +2,38 @@ param([switch] $Check)
 $ErrorActionPreference = 'Stop'
 # Windows OpenSSH may report WORKGROUP even for a local computer account.
 $env:USERDOMAIN = ([Security.Principal.WindowsIdentity]::GetCurrent().Name -split '\\')[0]
-$env:Path = "$env:LOCALAPPDATA\Programs\OpenAI\Codex\bin;$HOME\.local\bin;$HOME\.t3\bin;$env:Path"
-function Install-WorkshopTool([string]$Name,[string]$Url) {
-    if (Get-Command $Name -ErrorAction SilentlyContinue) { return }
-    if ($Check) { throw "$Name is missing. Run Set up Windows." }
-    Write-Host "Installing $Name from $Url"
-    $tempFolder = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString())
-    New-Item -ItemType Directory -Path $tempFolder | Out-Null
-    $script = Join-Path $tempFolder 'install.ps1'
-    try {
-        Invoke-WebRequest -UseBasicParsing -Uri $Url -OutFile $script
-        powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File $script
-        if ($LASTEXITCODE -ne 0) { throw "$Name install failed." }
-    } finally { Remove-Item -LiteralPath $tempFolder -Recurse -Force }
-    if (!(Get-Command $Name -ErrorAction SilentlyContinue)) { throw "Restart your terminal and rerun setup for $Name." }
+$base = if ($env:T3CODE_HOME) { $env:T3CODE_HOME } else { Join-Path $HOME '.t3' }
+$profileDir = Join-Path $base 'userdata'
+$settingsPath = Join-Path $profileDir 'settings.json'
+$runtime = Join-Path $profileDir 'server-runtime.json'
+$env:Path = "$env:LOCALAPPDATA\Programs\OpenAI\Codex\bin;$HOME\.local\bin;$base\bin;$env:APPDATA\npm;$env:Path"
+$npm = Get-Command npm.cmd -ErrorAction SilentlyContinue
+if ($npm) {
+    $npmPrefix = & $npm.Source prefix -g
+    if ($LASTEXITCODE -eq 0 -and $npmPrefix) { $env:Path += ";$npmPrefix" }
+}
+function Install-WorkshopTool([string]$Name,[string]$Package) {
+    if (Get-Command $Name -CommandType Application -ErrorAction SilentlyContinue) { return }
+    if ([IO.Path]::IsPathRooted($Name)) { throw "Update the missing binary path in T3 provider settings: $Name" }
+    if ($Check) { throw "$Name is missing. Install the provider or run Set up Windows." }
+    if (!$npm) { throw 'Install Node.js 22 or newer with npm, then run setup again.' }
+    Write-Host "Installing $Package through npm."
+    & $npm.Source install --global $Package
+    if ($LASTEXITCODE -ne 0) { throw "$Name install failed." }
+    if (!(Get-Command $Name -CommandType Application -ErrorAction SilentlyContinue)) { throw "Restart your terminal and rerun setup for $Name." }
+}
+function Expand-WorkshopHome([string]$Value) {
+    if ($Value -eq '~') { return $HOME }
+    if ($Value -match '^~[/\\]') { return Join-Path $HOME $Value.Substring(2) }
+    return $Value
 }
 function Test-WorkshopClaude {
-    $result = claude auth status --json | ConvertFrom-Json
+    $result = & $claude auth status --json | ConvertFrom-Json
     return ($result.loggedIn -and $result.authMethod -eq 'claude.ai')
 }
 function Test-WorkshopCodex {
     $ErrorActionPreference = 'Continue'
-    $result = codex login status 2>&1 | Out-String
+    $result = & $codex login status 2>&1 | Out-String
     return ($LASTEXITCODE -eq 0 -and $result -match 'Logged in using ChatGPT')
 }
 Write-Host 'Workshop / Personal computer setup'
@@ -35,20 +45,28 @@ if (!$Check) {
     }
 }
 $env:CODEX_NON_INTERACTIVE = '1'
-Install-WorkshopTool claude https://claude.ai/install.ps1
-Install-WorkshopTool codex https://chatgpt.com/codex/install.ps1
-Install-WorkshopTool t3 https://t3.codes/install.ps1
+$providers = if (Test-Path -LiteralPath $settingsPath) {
+    (Get-Content -LiteralPath $settingsPath -Raw | ConvertFrom-Json).providerInstances
+}
+$claudeConfig = $providers.claudeAgent.config
+$codexConfig = $providers.codex.config
+$claude = if ($claudeConfig.binaryPath) { Expand-WorkshopHome $claudeConfig.binaryPath } else { 'claude' }
+$codex = if ($codexConfig.binaryPath) { Expand-WorkshopHome $codexConfig.binaryPath } else { 'codex' }
+if ($claudeConfig.homePath) { $env:CLAUDE_CONFIG_DIR = Expand-WorkshopHome $claudeConfig.homePath }
+if ($codexConfig.shadowHomePath) { $env:CODEX_HOME = Expand-WorkshopHome $codexConfig.shadowHomePath }
+elseif ($codexConfig.homePath) { $env:CODEX_HOME = Expand-WorkshopHome $codexConfig.homePath }
+Install-WorkshopTool $claude '@anthropic-ai/claude-code'
+Install-WorkshopTool $codex '@openai/codex'
+Install-WorkshopTool t3 t3
+$claude = (Get-Command $claude -CommandType Application).Source
+$codex = (Get-Command $codex -CommandType Application).Source
 if (!$Check) {
-    if (!(Test-WorkshopClaude)) { claude auth login --claudeai }
-    if (!(Test-WorkshopCodex)) { codex login }
+    if (!(Test-WorkshopClaude)) { & $claude auth login --claudeai }
+    if (!(Test-WorkshopCodex)) { & $codex login }
 }
 if (!(Test-WorkshopClaude)) { throw 'Claude subscription sign-in needed.' }
 if (!(Test-WorkshopCodex)) { throw 'Sign in to Codex with ChatGPT.' }
 Write-Host 'Claude subscription and ChatGPT sign-ins detected.'
-$base = if ($env:T3CODE_HOME) { $env:T3CODE_HOME } else { Join-Path $HOME '.t3' }
-$profileDir = Join-Path $base 'userdata'
-$settingsPath = Join-Path $profileDir 'settings.json'
-$runtime = Join-Path $profileDir 'server-runtime.json'
 if (!$Check) {
     if (!(Test-Path $settingsPath) -and !(Test-Path (Join-Path $profileDir 'statev2.sqlite')) -and !(Test-Path $runtime)) {
         New-Item -ItemType Directory -Path $profileDir -Force | Out-Null
@@ -56,10 +74,10 @@ if (!$Check) {
         New-Item -ItemType File -Path $settingsPath -Value $settings | Out-Null
     }
 }
-Write-Host 'Open the T3 Code desktop app on this computer and work in its local environment.'
-Write-Host 'If you use the standalone CLI, run t3 in a terminal to start it locally.'
-Write-Host 'In Settings > Environments, switch off other computers here to keep their threads separate.'
-Write-Host 'Allow Usage for Claude and Codex, then run Join Workshop.cmd to pair with your Mac over Tailscale.'
+Write-Host 'The t3 command and the T3 Code desktop app are separate installs.'
+Write-Host 'Get the desktop app from https://t3.codes/download if you want it.'
+Write-Host 'Use the running local T3 server. If the background service is running, keep the desktop app Local environment off and connect it to that service.'
+Write-Host 'Allow Usage for Claude and Codex, then run Join Workshop.cmd with your Mac Workshop Pair code.'
 if (Test-Path $runtime) {
     Write-Host 'Local T3 runtime found.'
 } elseif ($Check) { throw 'Start local T3 first.' }

@@ -4,7 +4,10 @@ Already have a Workshop Mac dashboard? No VPN, shared folder or T3 Connect
 sign-in is needed for an internet hub. Keep using your local T3 Code app.
 
 1. Install Node.js 22+ from https://nodejs.org/ if it is missing.
-   Open T3 Code. Make sure the t3 command is installed and both providers
+   Start the local T3 server through the desktop app or background service.
+   If the service is already running, leave the desktop app's Local
+   environment switch off and connect the app to that service.
+   Make sure the t3 command is installed and both providers
    have usage access. Sign in locally to your own ChatGPT and Claude accounts.
 2. Open Workshop Pair on the Mac desktop to get a code. It lasts 15 minutes.
 3. Extract the full ZIP on Windows, then run Join Workshop.cmd.

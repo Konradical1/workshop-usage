@@ -37,6 +37,10 @@ test("two isolated T3 hosts report separate model totals and refresh without dup
       const env = {
         ...process.env,
         HOME: home,
+        ...(process.platform === "win32" && {
+          USERPROFILE: home,
+          APPDATA: join(home, "AppData", "Roaming"),
+        }),
         T3CODE_HOME: config,
         T3CODE_HOST_ID: name,
         CLAUDE_CONFIG_DIR: claude,

@@ -8,9 +8,9 @@ import {
   copyFileSync,
 } from "node:fs";
 import { join, resolve } from "node:path";
-import { homedir } from "node:os";
 import { createInterface } from "node:readline/promises";
 import { digest, keys } from "./calibration.mjs";
+import { providerHome, t3Settings } from "./t3.mjs";
 import { execFileSync } from "node:child_process";
 // Noninteractive Claude Code can omit model on SessionStart. Accept one explicit
 // --model on the launching Claude process. Never persist command lines or prompt text.
@@ -260,15 +260,16 @@ export function installPolicy(out, p) {
   if (p) validatePolicy(p);
   if (/["$`%\r\n]/.test(bundle + process.execPath))
     throw Error("Unsupported character in the install path");
+  const settings = t3Settings();
   const configs = [
     [
       "gpt",
-      join(process.env.CODEX_HOME || join(homedir(), ".codex"), "hooks.json"),
+      join(providerHome(settings, "codex", "CODEX_HOME", ".codex"), "hooks.json"),
     ],
     [
       "claude",
       join(
-        process.env.CLAUDE_CONFIG_DIR || join(homedir(), ".claude"),
+        providerHome(settings, "claudeAgent", "CLAUDE_CONFIG_DIR", ".claude"),
         "settings.json",
       ),
     ],
